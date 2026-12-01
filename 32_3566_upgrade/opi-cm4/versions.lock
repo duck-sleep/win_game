@@ -1,0 +1,3 @@
+# 香橙派 CM4 比 K11C 多出来的公开源码。SDK 其余组件仍用 bsp/versions.lock。
+# 格式与 bsp/versions.lock 相同: comp method url ref commit sha256
+kernel-5.10	git	https://github.com/orangepi-xunlong/linux-orangepi.git	orange-pi-5.10-rk35xx	5b622f37c74d893f8a16a9d236fc4152abb6129a	-

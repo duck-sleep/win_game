@@ -1,69 +1,50 @@
-# 香橙派 CM4：和 K11C 同一棵 Buildroot，打出能烧录的包
+# 香橙派 CM4：和 K11C 一样，拉公开源码编出烧录包
 
-K11C 的源码树就是这份 `32_3566_upgrade`。香橙派 CM4（RK3566）在上面多了板级配置、分区表、U-Boot 片段和设备树。`git pull` 之后按下面做，产物是 RKDevTool **Upgrade Firmware** 能直接打开的 `update.img`。
+K11C 的做法是 `bsp/versions.lock` 钉住每个公开仓库的提交，`fetch.sh` 拉下来，`apply.sh` 打补丁，再 `./build.sh` 出 `update.img`。香橙派走同一条，只多一个内核：板上跑的是香橙派官方 **5.10.160**，不是 SDK 里的 6.1。6.1 和这份模块对不上，烧进去起不来。
 
-这块板的 eMMC 约 7.3GB。分区布局和 K11C 的 A/B 表相同（uboot、misc、boot_a/boot_b、oem、system_a/system_b 各 2GB，剩下的是 userdata），只是型号字符串写成 RK3566。
+WiFi 密码、公网令牌、`update.img` 不进仓库。新机器编出来的系统要自己填 WiFi，公网要重新认领。
 
-## 仓库里多出来的文件
+## 和 K11C 差在哪
 
-| 文件 | 作用 |
-|---|---|
-| `sdk/device/.../rockchip_rk3566_orangepi_cm4_buildroot_ab_defconfig` | 选这张板：设备树 `rk3566-orangepi-cm4`、分区表、`opi-cm4-ab`、主机名 `orangepi-cm4`、板载 WiFi `AP6256` |
-| `sdk/device/.../parameter-opi-cm4-ab.txt` | A/B 分区表 |
-| `sdk/u-boot/configs/opi-cm4-ab.config` | 在官方 `rk3566.config` 上打开 `CONFIG_ANDROID_AB` |
-| `sdk/kernel-6.1/.../rk3566-orangepi-cm4.dts` | 设备树源文件，留在树里对照。烧录包不编这份 6.1 内核 |
-| `sdk/buildroot/configs/rockchip_rk3566_opi_cm4_kvm_defconfig` | 和 K11C 同一套用户态，多盖一层版本戳 |
-| `opi-cm4/rootfs-overlay/etc/k11c-release` | 版本戳 `opi-cm4-br 2026-11-30 ab1` |
-| `opi-cm4/boot.its` | FIT 描述。官方 `boot.its` 里 `arch` 是空的，U-Boot 会报 Unsupported Architecture，这里写成 `arm64` |
-| `opi-cm4/pack-updateimg.sh` | 用已经编好的内核和根文件系统打 RKFW |
-| `bsp/patches/{kernel-6.1,device-rockchip,u-boot,buildroot}/` 里 `c-` 结尾新增的补丁 | `bsp/scripts/apply.sh` 会把上面这些文件打进重建出来的树 |
+| | K11C | 香橙派 CM4 |
+|---|---|---|
+| SDK、U-Boot、Buildroot、打包工具 | `bsp/versions.lock` + `fetch.sh` + `apply.sh` | 同一套 |
+| 内核 | SDK 的 6.1.141，`./build.sh kernel` | `opi-cm4/versions.lock` 钉住 `linux-orangepi` 的 `5b622f37c`，再打 `5.10-f_hid.patch` |
+| 内核配置 | 补丁改 `rockchip_linux_defconfig` | 仓库里的 `opi-cm4/kernel/rk3566-orangepi-cm4.config`，就是板上这份 |
+| 分区 | `parameter-k11c-ab.txt` | `parameter-opi-cm4-ab.txt`，布局相同，eMMC 约 7.3GB |
 
-`patches/03-orangepi-cm4-dts-makefile.patch` 给「解官方 SDK 再 `git apply patches/`」那条老路用，只改设备树 Makefile。设备树文件本身在 `sdk/` 里，`cp -a sdk/. .` 会盖进去。
+## 步骤（新 Ubuntu，从空目录到 update.img）
 
-不放进仓库：`/etc/k11c/cloud.json`、填好的 WiFi 配置、`authorized_keys`、`update.img`。
+主机依赖和 K11C 相同，见 [bsp/README.md](../bsp/README.md)。不要用 root 账号编译。
 
-## 内核是香橙派自己的 5.10.160
-
-用户态是 K11C 那份 Buildroot。内核不是 SDK 里的 6.1。板上调通的是香橙派官方内核 **5.10.160-rockchip-rk356x**（`orangepi-xunlong/linux-orangepi`，分支 `orange-pi-5.10-rk35xx`，提交 `5b622f37c`），再加上 `opi-cm4/5.10-f_hid.patch`。根文件系统里的模块目录也是 `lib/modules/5.10.160-rockchip-rk356x`。6.1 的内核和这份模块对不上，烧进去起不来。
-
-不要对这块板跑 `./build.sh kernel`。那条命令编的是 SDK 的 6.1.141。
-
-2026-12-01 用这棵 5.10 树编完模块、装进 Buildroot 根文件系统后打出来的包：
-
-```text
-D:\02_baidu\自建镜像\OPiCM4_ab-buildroot-5.10.img
-MD5 3ae0b7ee5750292efb19138f933377f8
+```bash
+git clone <本仓库URL> && cd 32_3566_upgrade
+W=~/opi-rebuild          # 不要放在本仓库里面
+bash opi-cm4/build.sh "$W"
 ```
 
-内核 `Linux version 5.10.160-rockchip-rk356x`，版本戳 `opi-cm4-br 2026-12-01 5.10`。这包还没在板子上启动过。
+`build.sh` 里面按顺序做这些事：
 
-已经在跑的烧录包：
+1. `bsp/scripts/fetch.sh`、`apply.sh`：公开基线加补丁，得到 `$W/tree`。
+2. `opi-cm4/fetch.sh`：把 5.10.160 拉到 `$W/kernel-5.10`，打 HID 补丁，放入 `.config`。
+3. 把 `overlay/` 和 `opi-cm4/rootfs-overlay/` 拷到 `/home/rk/k11c/`。Buildroot 配置里写死了这个路径，和 K11C 一样。
+4. 在 `$W/tree` 里选 `rockchip_rk3566_orangepi_cm4_buildroot_ab_defconfig`，分开跑 `./build.sh uboot` 和 `./build.sh rootfs`。不要跑 `./build.sh kernel`。
+5. 用 SDK 里的工具链编 5.10 的 `Image`、设备树和模块。`LOCALVERSION=-rockchip-rk356x`，编出来的版本串是 `5.10.160-rockchip-rk356x`。
+6. 用 `opi-cm4/boot.its` 打 `boot.img`（`arch = "arm64"`）。SDK 自带的 `boot.its` 把架构留空，U-Boot 会报 Unsupported Architecture。
+7. 根文件系统里换上刚编的 5.10 模块，版本戳写成 `opi-cm4-br 2026-12-01 5.10`，打成 RKFW。
 
-```text
-D:\02_baidu\自建镜像\OPiCM4_ab-full-20261129.img
-2,213,263,946 字节
-MD5 8201f84ea60b9098cd0e7e70c781483e
-```
+产物：`$W/images/update.img`。RKDevTool 用 **Upgrade Firmware** 打开。`rootfs` 和 K11C 一样要编很久。
 
-`OPiCM4_ab-buildroot-20261130.img` 是误打的 6.1.141，不要烧。
-
-重打同一份时，打包脚本会先检查 boot 里的版本字符串和根文件系统里的模块目录，不是 5.10.160 就停：
-
-```sh
-bash opi-cm4/pack-updateimg.sh ~/k11c-build/tree \
-  ~/opi-kernel-build/bootpack/boot.img \
-  ~/opi-ab-fw/full/system_a.img \
-  ~/opi-ab-fw/full/system_b.img
-```
+2026-12-01 板上烧过的那包就是这条路径打的：内核 `5.10.160-rockchip-rk356x`，从 A 槽起来后切到 B 槽，`android_slotsufix=_b`，B 槽版本戳 `opi-cm4-br 2026-12-01 5.10 slot-b`。
 
 ## 烧录
 
-分区表和 K11C 不一样的时候用 RKDevTool 的 **Upgrade Firmware** 整包烧。线接底板 **USB3-A Device** 口（公对公），按住 BOOT 再上电，工具认出 MASKROM 后选这个 `update.img`。
+线接底板 **USB3-A Device**（公对公），按住 BOOT 上电，工具认出 MASKROM 后选 `update.img`。
 
-烧完从 A 槽起来。串口或 SSH 上应看到：
+起来后串口上应看到：
 
-- `/etc/k11c-release` 是 `opi-cm4-br 2026-11-29 slot-a`
+- `/etc/k11c-release` 是 `opi-cm4-br 2026-12-01 5.10`
+- `uname -r` 是 `5.10.160-rockchip-rk356x`
 - `/proc/cmdline` 里有 `android_slotsufix=_a`
-- `journalctl -u k11c-fakevo` 里有 `flips=60`
 
-换槽和 K11C 相同：新根文件系统写进没在跑的那一槽，再拨 misc。步骤见仓库根目录 README 的「换槽升级」。
+换槽和 K11C 相同，见仓库根目录 README 的「换槽升级」。
