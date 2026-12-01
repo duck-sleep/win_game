@@ -21,3 +21,4 @@
 0021-b-fix-build-switch-buildroot-GNU-mirror-to-Tsinghua.patch
 0022-c-buildroot-add-rockchip_rk3566_k11c_kvm_defconfig.patch
 0023-c-buildroot-libxcrypt-add-host-variant.patch
+0024-c-buildroot-add-rockchip_rk3566_opi_cm4_kvm_defconfig.patch

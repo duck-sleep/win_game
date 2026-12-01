@@ -5,3 +5,4 @@
 0005-b-feat-k3b-add-multi-dtb-config.patch
 0006-b-feat-K8C-add-K8C-RK3588-LPDDR5-board-support-for-Lin.patch
 0007-c-u-boot-add-k11c-ab.config-fragment.patch
+0008-c-u-boot-add-opi-cm4-ab.config-fragment.patch

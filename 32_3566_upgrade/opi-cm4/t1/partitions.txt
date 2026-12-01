@@ -1,0 +1,29 @@
+=== sgdisk -p ===
+Disk /home/rk/opi/official.img: 8429568 sectors, 4.0 GiB
+Sector size (logical): 512 bytes
+Disk identifier (GUID): 7572ACA3-A276-0B4B-BC30-88FB1C81D10F
+Partition table holds up to 128 entries
+Main partition table begins at sector 2 and ends at sector 33
+First usable sector is 2048, last usable sector is 8429534
+Partitions will be aligned on 2048-sector boundaries
+Total free space is 59392 sectors (29.0 MiB)
+
+Number  Start (sector)    End (sector)  Size       Code  Name
+   1           61440         2158591   1024.0 MiB  EA00  bootfs
+   2         2158592         8429534   3.0 GiB     8300  rootfs
+=== sgdisk -i 1 ===
+Partition GUID code: BC13C2FF-59E6-4262-A352-B275FD6F7172 (XBOOTLDR partition)
+Partition unique GUID: 662D9EB8-B7B3-CF4E-91C9-AE2419323F99
+First sector: 61440 (at 30.0 MiB)
+Last sector: 2158591 (at 1.0 GiB)
+Partition size: 2097152 sectors (1024.0 MiB)
+Attribute flags: 0000000000000000
+Partition name: 'bootfs'
+=== lsblk ===
+NAME      SIZE FSTYPE LABEL UUID PARTUUID
+loop8       4G                   
+├─loop8p1   1G                   
+└─loop8p2   3G                   
+=== blkid ===
+/dev/loop8p1: LABEL_FATBOOT="opi_boot" LABEL="opi_boot" UUID="E7CF-410D" BLOCK_SIZE="512" TYPE="vfat" PARTLABEL="bootfs" PARTUUID="662d9eb8-b7b3-cf4e-91c9-ae2419323f99"
+/dev/loop8p2: LABEL="opi_root" UUID="e749cedf-565c-460c-a506-e882749b00d8" BLOCK_SIZE="4096" TYPE="ext4" PARTLABEL="rootfs" PARTUUID="ab31b86d-46a2-364c-be0b-98cec1c1f068"

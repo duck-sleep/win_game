@@ -1,0 +1,30 @@
+=== root identity ===
+e749cedf-565c-460c-a506-e882749b00d8
+opi_root
+=== required files ===
+drwxr-xr-x 3 root root 4096  5月 27  2024 /mnt/new/lib/modules/5.10.160-rockchip-rk356x
+-rwxr-xr-x 1 root root 10354850 11月 20 00:14 /mnt/new/opt/k11c-kvm/k11c-cloud
+-rwxr-xr-x 1 root root 10289336 11月 20 00:14 /mnt/new/opt/k11c-kvm/k11c-gw
+-rw-r--r-- 1 root root    15383 11月 20 00:16 /mnt/new/opt/k11c-kvm/kvm_server.py
+-rwxr-xr-x 1 root root    38152 11月 20 00:14 /mnt/new/opt/k11c-kvm/vo/fakevo
+lrwxrwxrwx 1 root root       22 11月 22 14:08 /mnt/new/sbin/init -> ../lib/systemd/systemd
+-rwxr-xr-x 1 root root     4173 11月 20 00:16 /mnt/new/usr/local/sbin/k11c-gadget.sh
+/mnt/new/usr/lib/systemd/systemd
+=== enabled services ===
+k11c-fakevo.service -> ../k11c-fakevo.service
+k11c-gadget.service -> ../k11c-gadget.service
+k11c-gw.service -> ../k11c-gw.service
+k11c-kvm.service -> ../k11c-kvm.service
+=== release ===
+opi-cm4-br 2026-11-25 route-B
+=== fstab ===
+/dev/root	/	ext4	rw	0 1
+proc	/proc	proc	defaults	0 0
+devtmpfs	/dev	devtmpfs	defaults	0 0
+devpts	/dev/pts	devpts	mode=0620,ptmxmode=0000,gid=5	0 0
+tmpfs	/dev/shm	tmpfs	nosuid,nodev,noexec	0 0
+sysfs	/sys	sysfs	nosuid,nodev,noexec	0 0
+configfs	/sys/kernel/config	configfs	defaults	0 0
+debugfs	/sys/kernel/debug	debugfs	defaults	0 0
+pstore	/sys/fs/pstore	pstore	nosuid,nodev,noexec	0 0
+tmpfs	/tmp	tmpfs	mode=1777	0 0

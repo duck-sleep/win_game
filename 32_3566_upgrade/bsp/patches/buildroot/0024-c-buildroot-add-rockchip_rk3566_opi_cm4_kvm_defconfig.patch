@@ -1,0 +1,54 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: bsp-split <bsp-split@local>
+Date: Mon, 30 Nov 2026 23:45:00 +0800
+Subject: [PATCH] buildroot: add rockchip_rk3566_opi_cm4_kvm_defconfig
+
+Origin: 32_3566_upgrade/sdk/buildroot/configs/rockchip_rk3566_opi_cm4_kvm_defconfig
+---
+ configs/rockchip_rk3566_opi_cm4_kvm_defconfig | 35 +++++++++++++++++
+ 1 file changed, 35 insertions(+)
+ create mode 100644 buildroot/configs/rockchip_rk3566_opi_cm4_kvm_defconfig
+
+diff --git a/configs/rockchip_rk3566_opi_cm4_kvm_defconfig b/configs/rockchip_rk3566_opi_cm4_kvm_defconfig
+new file mode 100644
+index 000000000..111111111
+--- /dev/null
++++ b/configs/rockchip_rk3566_opi_cm4_kvm_defconfig
+@@ -0,0 +1,35 @@
++#include "base/base.config"
++#include "chips/rk3566_rk3568_aarch64.config"
++#include "fs/vfat.config"
++#include "fs/exfat.config"
++#include "multimedia/mpp.config"
++#include "wifibt/wireless.config"
++
++# systemd, so the Ubuntu service files can be copied as-is
++BR2_INIT_SYSTEMD=y
++
++# JetKVM runtime
++BR2_PACKAGE_PYTHON3=y
++BR2_PACKAGE_LIBDRM=y
++BR2_PACKAGE_GSTREAMER1=y
++BR2_PACKAGE_GSTREAMER1_INSTALL_TOOLS=y
++BR2_PACKAGE_GST1_PLUGINS_BASE=y
++BR2_PACKAGE_GST1_PLUGINS_BASE_PLUGIN_APP=y
++BR2_PACKAGE_GST1_PLUGINS_GOOD=y
++BR2_PACKAGE_GST1_PLUGINS_GOOD_PLUGIN_RTP=y
++BR2_PACKAGE_GST1_PLUGINS_GOOD_PLUGIN_UDP=y
++BR2_PACKAGE_GST1_PLUGINS_BAD=y
++BR2_PACKAGE_GST1_PLUGINS_BAD_PLUGIN_VIDEOPARSERS=y
++BR2_PACKAGE_GSTREAMER1_ROCKCHIP=y
++
++# upgrade tool on the main system
++BR2_PACKAGE_RKTOOLKIT=y
++
++# orangepi-cm4.local
++BR2_PACKAGE_AVAHI=y
++BR2_PACKAGE_AVAHI_DAEMON=y
++
++# K11C userspace, then the CM4 version stamp on top
++BR2_ROOTFS_OVERLAY+="/home/rk/k11c/k11c-br-overlay"
++BR2_ROOTFS_OVERLAY+="/home/rk/k11c/opi-cm4-overlay"
++BR2_ROOTFS_USERS_TABLES="/home/rk/k11c/k11c-br-users.txt"
+-- 
+2.34.1

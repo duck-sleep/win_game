@@ -1,0 +1,5 @@
+serial-getty@ttyGS0.service -> /usr/lib/systemd/system/serial-getty@.service
+[Service]
+ExecStart=
+ExecStart=-/sbin/agetty --autologin root --noclear %I 115200 linux
+-rw-r--r-- 1 root root 5797 11月 20 00:16 /mnt/new/usr/local/sbin/device_cloud.py

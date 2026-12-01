@@ -1,0 +1,2 @@
+PARTLABEL=oem	/oem	ext4	defaults	0 2
+PARTLABEL=userdata	/userdata	ext4	defaults	0 2

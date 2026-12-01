@@ -1,0 +1,11 @@
+ROOT_UUID=e749cedf-565c-460c-a506-e882749b00d8
+ROOT_LABEL=opi_root
+MODULES=official 5.10.160 tree replaced all Buildroot module files
+FIRMWARE=official firmware merged
+WIFI=bcmdhd is built-in (CONFIG_BCMDHD=y); no modules-load entry added
+WIFIBT_INIT=masked to /dev/null
+FSTAB=removed unavailable PARTLABEL=oem and PARTLABEL=userdata entries
+RELEASE=opi-cm4-br 2026-11-25 route-B
+SSH=existing authorized_keys retained; directory 0700, file 0600
+CLOUD=absent; k11c-cloud.service disabled until claim
+DTBO=none; official OTG DTB retained

@@ -1,0 +1,20 @@
+=== python ===
+py ok 3.11.8
+=== fakevo ldd ===
+	libgstapp-1.0.so.0 => /lib/libgstapp-1.0.so.0 (0x0000005501838000)
+	libgstvideo-1.0.so.0 => /lib/libgstvideo-1.0.so.0 (0x000000550184e000)
+	libgstbase-1.0.so.0 => /lib/libgstbase-1.0.so.0 (0x0000005501900000)
+	libgstallocators-1.0.so.0 => /lib/libgstallocators-1.0.so.0 (0x0000005501976000)
+	libdrm.so.2 => /lib/libdrm.so.2 (0x000000550197e000)
+	libgstreamer-1.0.so.0 => /lib/libgstreamer-1.0.so.0 (0x0000005501996000)
+	libgobject-2.0.so.0 => /lib/libgobject-2.0.so.0 (0x0000005501abf000)
+	libglib-2.0.so.0 => /lib/libglib-2.0.so.0 (0x0000005501b28000)
+	libc.so.6 => /lib/libc.so.6 (0x0000005501c74000)
+	/lib/ld-linux-aarch64.so.1 (0x0000005500000000)
+	libm.so.6 => /lib/libm.so.6 (0x0000005501e00000)
+	librga.so.2 => /lib/librga.so.2 (0x0000005501e8e000)
+	libgmodule-2.0.so.0 => /lib/libgmodule-2.0.so.0 (0x0000005501ec8000)
+	libffi.so.8 => /lib/libffi.so.8 (0x0000005501ecf000)
+	libpcre2-8.so.0 => /lib/libpcre2-8.so.0 (0x0000005501ed9000)
+	libstdc++.so.6 => /lib/libstdc++.so.6 (0x0000005501f30000)
+	libgcc_s.so.1 => /lib/libgcc_s.so.1 (0x0000005502173000)

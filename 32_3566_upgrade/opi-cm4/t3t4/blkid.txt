@@ -1,0 +1,2 @@
+/dev/loop9p1: LABEL_FATBOOT="opi_boot" LABEL="opi_boot" UUID="E7CF-410D" BLOCK_SIZE="512" TYPE="vfat" PARTLABEL="bootfs" PARTUUID="662d9eb8-b7b3-cf4e-91c9-ae2419323f99"
+/dev/loop9p2: LABEL="opi_root" UUID="e749cedf-565c-460c-a506-e882749b00d8" BLOCK_SIZE="4096" TYPE="ext4" PARTLABEL="rootfs" PARTUUID="ab31b86d-46a2-364c-be0b-98cec1c1f068"

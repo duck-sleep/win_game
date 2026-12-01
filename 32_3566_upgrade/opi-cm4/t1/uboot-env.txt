@@ -1,0 +1,6 @@
+000
+kernel_addr_r=0x00280000
+kernel_addr_c=0x04080000
+ramdisk_addr_r=0x0a200000
+fdtfile=rockchip/rk3566-orangepi-cm4.dtb
+partitions=uuid_disk=${uuid_gpt_disk};name=uboot,start=8MB,size=4MB,uuid=${uuid_gpt_loader2};name=trust,size=4M,uuid=${

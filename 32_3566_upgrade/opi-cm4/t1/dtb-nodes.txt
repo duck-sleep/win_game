@@ -1,0 +1,195 @@
+=== selected DTB ===
+boot/dtb/rockchip/rk3566-orangepi-cm4.dtb
+=== USB and HDMI nodes ===
+--- line 922 ---
+919: 		status = "okay";
+920: 		phandle = <0x159>;
+921: 
+922: 		dwc3@fcc00000 {
+923: 			compatible = "snps,dwc3";
+924: 			reg = <0x00 0xfcc00000 0x00 0x400000>;
+925: 			interrupts = <0x00 0xa9 0x04>;
+926: 			dr_mode = "otg";
+927: 			phys = <0x29>;
+928: 			phy-names = "usb2-phy";
+929: 			phy_type = "utmi_wide";
+930: 			power-domains = <0x27 0x0f>;
+931: 			resets = <0x25 0x94>;
+932: 			reset-names = "usb3-otg";
+933: 			snps,dis_enblslpm_quirk;
+934: 			snps,dis-u1-entry-quirk;
+935: 			snps,dis-u2-entry-quirk;
+936: 			snps,dis-u2-freeclk-exists-quirk;
+937: 			snps,dis-del-phy-power-chg-quirk;
+938: 			snps,dis-tx-ipgap-linecheck-quirk;
+939: 			snps,dis_rxdet_inp3_quirk;
+940: 			snps,xhci-trb-ent-quirk;
+941: 			snps,parkmode-disable-hs-quirk;
+942: 			snps,parkmode-disable-ss-quirk;
+943: 			quirk-skip-phy-init;
+944: 			status = "okay";
+945: 			extcon = <0x2a>;
+946: 			maximum-speed = "high-speed";
+947: 			snps,dis_u2_susphy_quirk;
+948: 			snps,usb2-lpm-disable;
+949: 			phandle = <0x15a>;
+--- line 2797 ---
+2794: 		};
+2795: 	};
+2796: 
+2797: 	hdmi@fe0a0000 {
+2798: 		compatible = "rockchip,rk3568-dw-hdmi";
+2799: 		reg = <0x00 0xfe0a0000 0x00 0x20000>;
+2800: 		interrupts = <0x00 0x2d 0x04>;
+2801: 		clocks = <0x25 0xe6 0x25 0xe7 0x25 0x193 0x36 0x02 0x25 0xde>;
+2802: 		clock-names = "iahb\0isfr\0cec\0ref\0hclk";
+2803: 		power-domains = <0x27 0x09>;
+2804: 		reg-io-width = <0x04>;
+2805: 		rockchip,grf = <0x37>;
+2806: 		#sound-dai-cells = <0x00>;
+2807: 		pinctrl-names = "default";
+2808: 		pinctrl-0 = <0xa0 0xa1 0xa2>;
+2809: 		status = "okay";
+2810: 		rockchip,phy-table = <0x58834d4 0x8009 0x00 0x270 0x9d5b340 0x800b 0x00 0x26d 0xb1069a8 0x800b 0x00 0x1ed 0x11b3dc40 0x800b 0x00 0x1ad 0x2367b880 0x8029 0x00 0x88 0x00 0x00 0x00 0x00>;
+2811: 		phandle = <0x12a>;
+2812: 
+2813: 		ports {
+2814: 			#address-cells = <0x01>;
+2815: 			#size-cells = <0x00>;
+2816: 
+2817: 			port@0 {
+2818: 				reg = <0x00>;
+2819: 				#address-cells = <0x01>;
+2820: 				#size-cells = <0x00>;
+2821: 
+2822: 				endpoint@0 {
+2823: 					reg = <0x00>;
+2824: 					remote-endpoint = <0x1a>;
+--- line 7333 ---
+7330: 		sata1 = "/sata@fc400000";
+7331: 		sata2 = "/sata@fc800000";
+7332: 		usbdrd30 = "/usbdrd";
+7333: 		usbdrd_dwc3 = "/usbdrd/dwc3@fcc00000";
+7334: 		usbhost30 = "/usbhost";
+7335: 		usbhost_dwc3 = "/usbhost/dwc3@fd000000";
+7336: 		gic = "/interrupt-controller@fd400000";
+7337: 		its = "/interrupt-controller@fd400000/interrupt-controller@fd440000";
+7338: 		usb_host0_ehci = "/usb@fd800000";
+7339: 		usb_host0_ohci = "/usb@fd840000";
+7340: 		usb_host1_ehci = "/usb@fd880000";
+7341: 		usb_host1_ohci = "/usb@fd8c0000";
+7342: 		xpcs = "/syscon@fda00000";
+7343: 		pmugrf = "/syscon@fdc20000";
+7344: 		pmu_io_domains = "/syscon@fdc20000/io-domains";
+7345: 		reboot_mode = "/syscon@fdc20000/reboot-mode";
+7346: 		pipegrf = "/syscon@fdc50000";
+7347: 		grf = "/syscon@fdc60000";
+7348: 		io_domains = "/syscon@fdc60000/io-domains";
+7349: 		lvds = "/syscon@fdc60000/lvds";
+7350: 		lvds_in_vp1 = "/syscon@fdc60000/lvds/ports/port@0/endpoint@1";
+7351: 		lvds_in_vp2 = "/syscon@fdc60000/lvds/ports/port@0/endpoint@2";
+7352: 		rgb = "/syscon@fdc60000/rgb";
+7353: 		rgb_in_vp2 = "/syscon@fdc60000/rgb/ports/port@0/endpoint@2";
+7354: 		pipe_phy_grf0 = "/syscon@fdc70000";
+7355: 		pipe_phy_grf1 = "/syscon@fdc80000";
+7356: 		pipe_phy_grf2 = "/syscon@fdc90000";
+7357: 		usb2phy0_grf = "/syscon@fdca0000";
+7358: 		usb2phy1_grf = "/syscon@fdca8000";
+7359: 		edp_phy_grf = "/syscon@fdcb0000";
+7360: 		edp_phy = "/syscon@fdcb0000/edp-phy";
+--- line 7471 ---
+7468: 		dsi1_in_vp0 = "/dsi@fe070000/ports/port@0/endpoint@0";
+7469: 		dsi1_in_vp1 = "/dsi@fe070000/ports/port@0/endpoint@1";
+7470: 		dsi1_out_panel = "/dsi@fe070000/ports/port@1/endpoint";
+7471: 		hdmi = "/hdmi@fe0a0000";
+7472: 		hdmi_in_vp0 = "/hdmi@fe0a0000/ports/port@0/endpoint@0";
+7473: 		hdmi_in_vp1 = "/hdmi@fe0a0000/ports/port@0/endpoint@1";
+7474: 		edp = "/edp@fe0c0000";
+7475: 		edp_in = "/edp@fe0c0000/ports/port@0";
+7476: 		edp_in_vp0 = "/edp@fe0c0000/ports/port@0/endpoint@0";
+7477: 		edp_in_vp1 = "/edp@fe0c0000/ports/port@0/endpoint@1";
+7478: 		edp_out_panel = "/edp@fe0c0000/ports/port@1/endpoint";
+7479: 		nocp_cpu = "/nocp-cpu@fe102000";
+7480: 		nocp_gpu_vpu_rga_venc = "/nocp-gpu-vpu-rga-venc@fe102400";
+7481: 		nocp_npu_vdec = "/nocp-vdec@fe102800";
+7482: 		nocp_vi_usb_peri_pipe = "/nocp-vi-usb-peri-pipe@fe102c00";
+7483: 		nocp_vo = "/nocp-vo@fe103000";
+7484: 		qos_gpu = "/qos@fe128000";
+7485: 		qos_rkvenc_rd_m0 = "/qos@fe138080";
+7486: 		qos_rkvenc_rd_m1 = "/qos@fe138100";
+7487: 		qos_rkvenc_wr_m0 = "/qos@fe138180";
+7488: 		qos_isp = "/qos@fe148000";
+7489: 		qos_vicap0 = "/qos@fe148080";
+7490: 		qos_vicap1 = "/qos@fe148100";
+7491: 		qos_vpu = "/qos@fe150000";
+7492: 		qos_ebc = "/qos@fe158000";
+7493: 		qos_iep = "/qos@fe158100";
+7494: 		qos_jpeg_dec = "/qos@fe158180";
+7495: 		qos_jpeg_enc = "/qos@fe158200";
+7496: 		qos_rga_rd = "/qos@fe158280";
+7497: 		qos_rga_wr = "/qos@fe158300";
+7498: 		qos_npu = "/qos@fe180000";
+--- line 7472 ---
+7469: 		dsi1_in_vp1 = "/dsi@fe070000/ports/port@0/endpoint@1";
+7470: 		dsi1_out_panel = "/dsi@fe070000/ports/port@1/endpoint";
+7471: 		hdmi = "/hdmi@fe0a0000";
+7472: 		hdmi_in_vp0 = "/hdmi@fe0a0000/ports/port@0/endpoint@0";
+7473: 		hdmi_in_vp1 = "/hdmi@fe0a0000/ports/port@0/endpoint@1";
+7474: 		edp = "/edp@fe0c0000";
+7475: 		edp_in = "/edp@fe0c0000/ports/port@0";
+7476: 		edp_in_vp0 = "/edp@fe0c0000/ports/port@0/endpoint@0";
+7477: 		edp_in_vp1 = "/edp@fe0c0000/ports/port@0/endpoint@1";
+7478: 		edp_out_panel = "/edp@fe0c0000/ports/port@1/endpoint";
+7479: 		nocp_cpu = "/nocp-cpu@fe102000";
+7480: 		nocp_gpu_vpu_rga_venc = "/nocp-gpu-vpu-rga-venc@fe102400";
+7481: 		nocp_npu_vdec = "/nocp-vdec@fe102800";
+7482: 		nocp_vi_usb_peri_pipe = "/nocp-vi-usb-peri-pipe@fe102c00";
+7483: 		nocp_vo = "/nocp-vo@fe103000";
+7484: 		qos_gpu = "/qos@fe128000";
+7485: 		qos_rkvenc_rd_m0 = "/qos@fe138080";
+7486: 		qos_rkvenc_rd_m1 = "/qos@fe138100";
+7487: 		qos_rkvenc_wr_m0 = "/qos@fe138180";
+7488: 		qos_isp = "/qos@fe148000";
+7489: 		qos_vicap0 = "/qos@fe148080";
+7490: 		qos_vicap1 = "/qos@fe148100";
+7491: 		qos_vpu = "/qos@fe150000";
+7492: 		qos_ebc = "/qos@fe158000";
+7493: 		qos_iep = "/qos@fe158100";
+7494: 		qos_jpeg_dec = "/qos@fe158180";
+7495: 		qos_jpeg_enc = "/qos@fe158200";
+7496: 		qos_rga_rd = "/qos@fe158280";
+7497: 		qos_rga_wr = "/qos@fe158300";
+7498: 		qos_npu = "/qos@fe180000";
+7499: 		qos_pcie2x1 = "/qos@fe190000";
+--- line 7473 ---
+7470: 		dsi1_out_panel = "/dsi@fe070000/ports/port@1/endpoint";
+7471: 		hdmi = "/hdmi@fe0a0000";
+7472: 		hdmi_in_vp0 = "/hdmi@fe0a0000/ports/port@0/endpoint@0";
+7473: 		hdmi_in_vp1 = "/hdmi@fe0a0000/ports/port@0/endpoint@1";
+7474: 		edp = "/edp@fe0c0000";
+7475: 		edp_in = "/edp@fe0c0000/ports/port@0";
+7476: 		edp_in_vp0 = "/edp@fe0c0000/ports/port@0/endpoint@0";
+7477: 		edp_in_vp1 = "/edp@fe0c0000/ports/port@0/endpoint@1";
+7478: 		edp_out_panel = "/edp@fe0c0000/ports/port@1/endpoint";
+7479: 		nocp_cpu = "/nocp-cpu@fe102000";
+7480: 		nocp_gpu_vpu_rga_venc = "/nocp-gpu-vpu-rga-venc@fe102400";
+7481: 		nocp_npu_vdec = "/nocp-vdec@fe102800";
+7482: 		nocp_vi_usb_peri_pipe = "/nocp-vi-usb-peri-pipe@fe102c00";
+7483: 		nocp_vo = "/nocp-vo@fe103000";
+7484: 		qos_gpu = "/qos@fe128000";
+7485: 		qos_rkvenc_rd_m0 = "/qos@fe138080";
+7486: 		qos_rkvenc_rd_m1 = "/qos@fe138100";
+7487: 		qos_rkvenc_wr_m0 = "/qos@fe138180";
+7488: 		qos_isp = "/qos@fe148000";
+7489: 		qos_vicap0 = "/qos@fe148080";
+7490: 		qos_vicap1 = "/qos@fe148100";
+7491: 		qos_vpu = "/qos@fe150000";
+7492: 		qos_ebc = "/qos@fe158000";
+7493: 		qos_iep = "/qos@fe158100";
+7494: 		qos_jpeg_dec = "/qos@fe158180";
+7495: 		qos_jpeg_enc = "/qos@fe158200";
+7496: 		qos_rga_rd = "/qos@fe158280";
+7497: 		qos_rga_wr = "/qos@fe158300";
+7498: 		qos_npu = "/qos@fe180000";
+7499: 		qos_pcie2x1 = "/qos@fe190000";
+7500: 		qos_sata1 = "/qos@fe190280";

@@ -1,0 +1,24 @@
+--- a/drivers/usb/gadget/function/f_hid.c
++++ b/drivers/usb/gadget/function/f_hid.c
+@@ -818,9 +818,20 @@ static int hidg_set_alt(struct usb_function *f, unsigned intf, unsigned alt)
+ 			ERROR(cdev, "config_ep_by_speed FAILED!\n");
+ 			goto fail;
+ 		}
++		if (hidg->in_ep->desc && !usb_endpoint_maxp(hidg->in_ep->desc)) {
++			struct usb_endpoint_descriptor *fix =
++				(struct usb_endpoint_descriptor *)hidg->in_ep->desc;
++			unsigned int mps = hidg->report_length ? hidg->report_length : 8;
++
++			fix->wMaxPacketSize = cpu_to_le16(mps);
++			hidg->in_ep->maxpacket = mps;
++		}
+ 		status = usb_ep_enable(hidg->in_ep);
+ 		if (status < 0) {
+-			ERROR(cdev, "Enable IN endpoint FAILED!\n");
++			ERROR(cdev, "Enable IN endpoint FAILED! ret=%d mps=%u speed=%d\n",
++			      status,
++			      hidg->in_ep->desc ? usb_endpoint_maxp(hidg->in_ep->desc) : 0,
++			      cdev->gadget->speed);
+ 			goto fail;
+ 		}
+ 		hidg->in_ep->driver_data = hidg;
