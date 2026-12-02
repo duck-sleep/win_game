@@ -30,6 +30,7 @@ cd "$TREE"
 ./build.sh rk3566_rk3568:rockchip_rk3566_orangepi_cm4_buildroot_ab_defconfig
 ./build.sh uboot
 ./build.sh rootfs
+./build.sh extra-parts
 
 CROSS=$TREE/prebuilts/gcc/linux-x86/aarch64/gcc-arm-10.3-2021.07-x86_64-aarch64-none-linux-gnu/bin/aarch64-none-linux-gnu-
 export ARCH=arm64
