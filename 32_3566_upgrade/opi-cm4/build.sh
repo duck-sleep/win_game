@@ -20,6 +20,17 @@ mkdir -p /home/rk/k11c
 cp -a "$REPO/overlay/." /home/rk/k11c/k11c-br-overlay/
 cp -a "$HERE/rootfs-overlay/." /home/rk/k11c/opi-cm4-overlay/
 cp "$REPO/users.txt" /home/rk/k11c/k11c-br-users.txt
+cp "$REPO/links.txt" /home/rk/k11c/links.txt
+chmod 755 /home/rk/k11c/k11c-br-overlay/usr/local/sbin/* \
+  /home/rk/k11c/k11c-br-overlay/opt/k11c-kvm/k11c-cloud \
+  /home/rk/k11c/k11c-br-overlay/opt/k11c-kvm/k11c-gw \
+  /home/rk/k11c/k11c-br-overlay/opt/k11c-kvm/vo/fakevo
+while read -r link target; do
+  [ -n "$link" ] || continue
+  case "$link" in \#*) continue;; esac
+  mkdir -p "$(dirname "/home/rk/k11c/k11c-br-overlay/$link")"
+  ln -sfn "$target" "/home/rk/k11c/k11c-br-overlay/$link"
+done < /home/rk/k11c/links.txt
 if [ ! -f /home/rk/k11c/k11c-br-overlay/etc/wpa_supplicant/wpa_supplicant-nl80211-wlan0.conf ]; then
   cp /home/rk/k11c/k11c-br-overlay/etc/wpa_supplicant/wpa_supplicant-nl80211-wlan0.conf.example \
     /home/rk/k11c/k11c-br-overlay/etc/wpa_supplicant/wpa_supplicant-nl80211-wlan0.conf

@@ -46,9 +46,9 @@ index 000000000..111111111
 +BR2_PACKAGE_AVAHI=y
 +BR2_PACKAGE_AVAHI_DAEMON=y
 +
-+# K11C userspace, then the CM4 version stamp on top
-+BR2_ROOTFS_OVERLAY+="/home/rk/k11c/k11c-br-overlay"
-+BR2_ROOTFS_OVERLAY+="/home/rk/k11c/opi-cm4-overlay"
++# K11C userspace (JetKVM programs), then the CM4 version stamp on top.
++# One assignment: a second += line replaces the first in this Buildroot.
++BR2_ROOTFS_OVERLAY="/home/rk/k11c/k11c-br-overlay /home/rk/k11c/opi-cm4-overlay"
 +BR2_ROOTFS_USERS_TABLES="/home/rk/k11c/k11c-br-users.txt"
 -- 
 2.34.1

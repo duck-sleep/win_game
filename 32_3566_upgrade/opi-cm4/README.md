@@ -27,7 +27,7 @@ bash opi-cm4/build.sh "$W"
 
 1. `bsp/scripts/fetch.sh`、`apply.sh`：公开基线加补丁，得到 `$W/tree`。
 2. `opi-cm4/fetch.sh`：把 5.10.160 拉到 `$W/kernel-5.10`，打 HID 补丁，放入 `.config`。
-3. 把 `overlay/` 和 `opi-cm4/rootfs-overlay/` 拷到 `/home/rk/k11c/`。Buildroot 配置里写死了这个路径，和 K11C 一样。
+3. 把 `overlay/` 和 `opi-cm4/rootfs-overlay/` 拷到 `/home/rk/k11c/`，并按 `links.txt` 挂上开机服务。`overlay/` 里有认领脚本 `usr/local/sbin/device_cloud.py`、云客户端 `opt/k11c-kvm/k11c-cloud`、局域网页面和 `fakevo`。两层目录写在同一条 `BR2_ROOTFS_OVERLAY` 里，分开写两行 `+=` 时后一行会盖掉前一行，JetKVM 程序就进不了镜像。
 4. 在 `$W/tree` 里选 `rockchip_rk3566_orangepi_cm4_buildroot_ab_defconfig`，分开跑 `./build.sh uboot` 和 `./build.sh rootfs`。不要跑 `./build.sh kernel`。
 5. 用 SDK 里的工具链编 5.10 的 `Image`、设备树和模块。`LOCALVERSION=-rockchip-rk356x`，编出来的版本串是 `5.10.160-rockchip-rk356x`。
 6. 用 `opi-cm4/boot.its` 打 `boot.img`（`arch = "arm64"`）。SDK 自带的 `boot.its` 把架构留空，U-Boot 会报 Unsupported Architecture。
@@ -36,6 +36,14 @@ bash opi-cm4/build.sh "$W"
 产物：`$W/images/update.img`。RKDevTool 用 **Upgrade Firmware** 打开。`rootfs` 和 K11C 一样要编很久。
 
 2026-12-01 板上烧过的那包就是这条路径打的：内核 `5.10.160-rockchip-rk356x`，从 A 槽起来后切到 B 槽，`android_slotsufix=_b`，B 槽版本戳 `opi-cm4-br 2026-12-01 5.10 slot-b`。
+
+## 公网认领
+
+镜像里带认领页和云客户端。板子连上局域网后：
+
+1. 浏览器打开 `http://<板子IP>:8010`，用 Google 账号登录。
+2. 页面显示「已收到」后，把一次性令牌换成长期令牌，写入 `/etc/k11c/cloud.json`（权限 `0600`，`sku` 必须是 `k11c-rk3566`）。这个文件不进 git。
+3. `systemctl enable --now k11c-cloud`。日志出现 `connected` 后，用同一个账号打开 `https://app.jetkvm.com`。
 
 ## 烧录
 
