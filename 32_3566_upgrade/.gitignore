@@ -1,3 +1,5 @@
 overlay/etc/wpa_supplicant/*.conf
 **/authorized_keys
 **/cloud.json
+opi-cm4/history/t1/boot/
+opi-cm4-今晚试跑/

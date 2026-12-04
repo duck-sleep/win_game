@@ -9,7 +9,6 @@ RK_ROOTFS_HOSTNAME_CUSTOM=y
 RK_ROOTFS_HOSTNAME="orangepi-cm4"
 RK_AB_UPDATE=y
 RK_UBOOT_CFG="opi-cm4-ab"
-RK_WIFIBT=y
-RK_WIFIBT_BT_DAEMON_DISABLED=y
-RK_WIFIBT_ON_BOARD=y
-RK_WIFIBT_CHIP="AP6256"
+# The 5.10 kernel has bcmdhd built in. SDK wifibt would build the 6.1 kernel
+# just to drop a 6.1 bcmdhd.ko into the rootfs; build.sh copies the firmware.
+# RK_WIFIBT is not set

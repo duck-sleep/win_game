@@ -51,5 +51,3 @@
 0051-b-fix-k11c-fix-k11c-lcd-gpio-err.patch
 0052-c-kernel-6.1-rockchip_linux_defconfig-enable-CONFIG_US.patch
 0053-c-kernel-6.1-rk3566-kickpi-k11c-v12-set-usbdrd_dwc3-dr.patch
-0054-c-kernel-6.1-build-rk3566-orangepi-cm4-dtb.patch
-0055-c-kernel-6.1-add-orangepi-cm4-dts.patch

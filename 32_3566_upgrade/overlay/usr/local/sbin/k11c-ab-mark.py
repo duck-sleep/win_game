@@ -3,10 +3,11 @@
 # Without this, U-Boot gives each slot 7 tries and then stops booting it.
 import binascii
 import os
+import sys
 import time
 
 OFF = 2048
-PATH = "/dev/block/by-name/misc"
+PATHS = ("/dev/block/by-name/misc", "/dev/disk/by-partlabel/misc")
 MAGIC = b"\0AB0"
 
 
@@ -21,42 +22,56 @@ def valid(blob):
     return stored == crc32(blob[:28])
 
 
-def fresh():
-    blob = bytearray(32)
-    blob[0:4] = MAGIC
-    blob[4] = 1  # version major
-    blob[5] = 0  # version minor
-    blob[8] = 15  # slot A priority
-    blob[9] = 7
-    blob[12] = 14  # slot B priority
-    blob[13] = 7
-    return blob
+def booted_slot():
+    # When the higher-priority slot runs out of tries U-Boot falls back to the
+    # other one, so priority alone does not say which slot is running.
+    with open("/proc/cmdline") as handle:
+        for arg in handle.read().split():
+            if arg.startswith(("android_slotsufix=", "androidboot.slot_suffix=")):
+                suffix = arg.split("=", 1)[1]
+                if suffix in ("_a", "_b"):
+                    return 0 if suffix == "_a" else 1
+    return None
+
+
+def misc_path():
+    for _ in range(50):
+        for path in PATHS:
+            if os.path.exists(path):
+                return path
+        time.sleep(0.1)
+    return None
 
 
 def main():
-    for _ in range(50):
-        if os.path.exists(PATH):
-            break
-        time.sleep(0.1)
-    else:
-        return
-    with open(PATH, "rb") as handle:
+    slot = booted_slot()
+    if slot is None:
+        print("k11c-ab-mark: no slot suffix in /proc/cmdline", file=sys.stderr)
+        return 1
+    path = misc_path()
+    if path is None:
+        print("k11c-ab-mark: misc partition not found", file=sys.stderr)
+        return 1
+    with open(path, "rb") as handle:
         handle.seek(OFF)
         blob = bytearray(handle.read(32))
     if not valid(blob):
-        blob = fresh()
-    # The slot U-Boot just chose is the one with the higher priority.
-    slot = 0 if blob[8] >= blob[12] else 1
+        print("k11c-ab-mark: no valid AvbABData in misc, leaving it alone", file=sys.stderr)
+        return 1
     base = 8 + 4 * slot
+    if blob[base + 2] == 1 and blob[base + 1] == 0:
+        return 0
     blob[base + 1] = 0  # tries_remaining cleared once successful
     blob[base + 2] = 1  # successful_boot
     blob[28:32] = crc32(blob[:28]).to_bytes(4, "big")
-    with open(PATH, "r+b") as handle:
+    with open(path, "r+b") as handle:
         handle.seek(OFF)
         handle.write(blob)
         handle.flush()
         os.fsync(handle.fileno())
+    print("k11c-ab-mark: slot %s marked successful" % "ab"[slot])
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

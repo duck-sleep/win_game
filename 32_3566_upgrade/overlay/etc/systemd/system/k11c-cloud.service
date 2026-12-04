@@ -1,6 +1,8 @@
 [Unit]
 Description=K11C JetKVM cloud client
 After=network.target k11c-fakevo.service
+# Unclaimed boards run k11c-adopt instead; it starts this unit after the claim.
+ConditionPathExists=/etc/k11c/cloud.json
 
 [Service]
 Type=simple

@@ -1,0 +1,5 @@
+# 公网长期令牌、填好的 WiFi、SSH 钥匙只留在本机和板上
+**/cloud.json
+**/wpa-*.conf
+**/wpa_supplicant*.conf
+**/authorized_keys

@@ -7,8 +7,10 @@ if [ -n "$uuid" ] && [ -e "/dev/disk/by-partuuid/$uuid" ]; then
 	resize2fs "/dev/disk/by-partuuid/$uuid"
 fi
 for name in userdata oem; do
-	dev=/dev/block/by-name/$name
-	if [ -e "$dev" ]; then
-		resize2fs "$dev"
-	fi
+	for dev in /dev/block/by-name/$name /dev/disk/by-partlabel/$name; do
+		if [ -e "$dev" ]; then
+			resize2fs "$dev"
+			break
+		fi
+	done
 done

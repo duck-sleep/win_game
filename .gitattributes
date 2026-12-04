@@ -9,5 +9,12 @@
 26_k11c_kvm/**/go.mod text eol=lf
 26_k11c_kvm/**/go.sum text eol=lf
 
-# 所有 shell 脚本一律 LF：CRLF 会让 #!/bin/sh 那行带 ，脚本直接跑不动
+# 所有 shell 脚本一律 LF：CRLF 会让 #!/bin/sh 那行带 \r，脚本直接跑不动
 *.sh text eol=lf
+32_3566_upgrade/**/*.py text eol=lf
+32_3566_upgrade/**/*.service text eol=lf
+32_3566_upgrade/**/*.preset text eol=lf
+32_3566_upgrade/**/*_defconfig text eol=lf
+32_3566_upgrade/opi-cm4/sdk/**/*.config text eol=lf
+32_3566_upgrade/links.txt text eol=lf
+32_3566_upgrade/users.txt text eol=lf

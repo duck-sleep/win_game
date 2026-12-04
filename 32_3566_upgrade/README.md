@@ -1,7 +1,7 @@
 # K11C V1.2：官方 SDK 做到 Buildroot + A/B 升级 + 公网 JetKVM
 
 > 没有 6.3GB 官方包也能重建：见 [bsp/README.md](bsp/README.md)（公开基线 + 三层 patch + blobs，fetch→apply→编译）。
-> 香橙派 CM4 用同一棵树，板级文件和烧录包见 [opi-cm4/README.md](opi-cm4/README.md)。
+> 香橙派 CM4 复用同一套 SDK 基线和 `overlay/`，内核换成香橙派 5.10，板级文件都在 `opi-cm4/`，不改这里的补丁序列。见 [opi-cm4/README.md](opi-cm4/README.md)。
 
 下次从零开始，只认这一份。官方包在下面「基线」。本目录是相对那份包的全部改动：补丁、新配置、根文件系统里要放进去的程序。没有整份 SDK，也没有 `update.img`。
 
@@ -100,7 +100,9 @@ BR2_ROOTFS_USERS_TABLES="/home/rk/k11c/k11c-br-users.txt"
 |---|---|
 | `usr/local/sbin/k11c-gadget.sh`、`k11c-gadget.service` | 开机在 Type-C 上挂键盘、绝对鼠标、串口。VID:PID `1d6b:0104` |
 | `usr/local/sbin/k11c-grow.sh`、`k11c-grow.service` | 把 `/bin/bash` 写进 `/etc/shells`（不然 dropbear 拒绝 root），并把当前根分区、userdata、oem 的 ext4 扩到分区那么大 |
-| `usr/local/sbin/k11c-ab-mark.py`、`k11c-ab-mark.service` | 启动成功后把 misc 里当前槽标成 successful。不标的话，uboot 每个槽只给 7 次尝试 |
+| `usr/local/sbin/k11c-ab-mark.py`、`k11c-ab-mark.service` | KVM 服务起来后把 misc 里当前槽标成 successful。不标的话，uboot 每个槽只给 7 次尝试。当前槽按 `/proc/cmdline` 的 `android_slotsufix` 认，不按优先级猜：高优先级槽次数用完、uboot 退回另一槽时，按优先级会把坏槽标成好的 |
+| `usr/local/sbin/k11c-ab-update.py` | 换槽升级：写空闲槽、回读比对、带上 `cloud.json` / WiFi / SSH 钥匙、改 misc。见「换槽升级」 |
+| `etc/systemd/system/k11c-adopt.service` | 没有 `/etc/k11c/cloud.json` 时在 `:8010` 开认领页。认领完成后自己退出 |
 | `serial-getty@ttyGS0` 的 autologin | USB 串口直接登录 root |
 | wpa / dhcpcd / dropbear / avahi 的 enable 软链 | Buildroot 不会自己把这些服务设成开机启动，`links.txt` 负责挂上 |
 | `etc/k11c-release` | 版本戳。这版是 `k11c-br 2026-11-15 ab1` |
@@ -135,18 +137,23 @@ $O/host/bin/aarch64-buildroot-linux-gnu-gcc -O2 -Wall -Wextra -o fakevo fakevo.c
 
 ## 公网认领
 
-Buildroot 的 Python 没有 `_ssl`，板子自己访问不了 `https://`。`device_cloud.py` 的 `/adopt` 只把一次性的 `tempToken` 写到 `/tmp/k11c-adopt.json`。换长期令牌要在一台能开 HTTPS 的电脑上做。
+K11C 这份 Buildroot 的 Python 没有 `_ssl`，板子自己换不了令牌（香橙派那份打开了 SSL，认领一步到位）。没有 `/etc/k11c/cloud.json` 时 `k11c-adopt.service` 会在 `:8010` 开认领页；手动开是 `python3 /usr/local/sbin/device_cloud.py serve`。
 
-1. 板子和浏览器在同一个 WiFi。`K11C_STATE=/etc/k11c/cloud.json python3 /opt/k11c-kvm/device_cloud.py serve`，听 `0.0.0.0:8010`。
-2. 浏览器打开 `http://<板子IP>:8010`，点 Google 登录。全程同一个浏览器。Google 若问是不是本人，在手机上确认。
-3. 跳回板子后，页面写「已收到」。电脑执行 `POST https://api.jetkvm.com/devices/token`，正文 `{"tempToken":"..."}`。把返回的 `secretToken` 写成 `/etc/k11c/cloud.json`，权限 `0600`，内容是 `deviceId`、`sku`（`k11c-rk3566`）、`secretToken`。不要把这个文件提交。
-4. `systemctl enable --now k11c-cloud`。日志里应有 `connected`，之后有人从 `https://app.jetkvm.com` 点连接时出现 `rtp #`。
+1. 板子和浏览器在同一个 WiFi。浏览器打开 `http://<板子IP>:8010`，点 Google 登录。全程同一个浏览器。Google 若问是不是本人，在手机上确认。
+2. 跳回板子后，板上换令牌失败，页面会给出一条命令。一次性令牌几分钟内有效，马上在电脑上跑 `python3 overlay/usr/local/sbin/device_cloud.py exchange <tempToken> <deviceId>`，把输出写成板上的 `/etc/k11c/cloud.json`，权限 `0600`。不要把这个文件提交。
+3. `systemctl start k11c-cloud`。日志里应有 `connected`，之后有人从 `https://app.jetkvm.com` 点连接时出现 `rtp #`。
 
 外面的手机开 **https://app.jetkvm.com**，用认领时的那个 Google 账号。同一 WiFi 的页面仍是 `http://<板子IP>:8000`。
 
 ## 换槽升级（保住公网）
 
-正在跑的槽不要写。先看 `/proc/cmdline` 里的 `android_slotsufix`。
+板上有 `k11c-ab-update.py` 的话直接用它，下面的手工步骤它都会做，还会回读比对：
+
+```sh
+k11c-ab-update.py /userdata/system.img [--boot /userdata/boot.img]
+```
+
+手工做法：正在跑的槽不要写。先看 `/proc/cmdline` 里的 `android_slotsufix`。
 
 - `_a`：运行的是 `system_a`（`mmcblk0p6`）。新镜像写到 `system_b`（`mmcblk0p7`）。
 - `_b`：反过来。

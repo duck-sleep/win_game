@@ -12,12 +12,24 @@ while IFS=$'\t' read -r comp method url ref commit sha || [ -n "$comp" ]; do
   mkdir -p "$W"
   if [ ! -d "$dest/.git" ]; then
     echo "== fetch $comp ($ref) =="
-    mkdir -p "$dest"
-    git -C "$dest" init -q
-    git -C "$dest" remote add origin "$url" 2>/dev/null || true
-    if ! git -C "$dest" fetch --depth 1 origin "$commit"; then
+    ok=0
+    for i in 1 2 3; do
       rm -rf "$dest"
-      git clone --single-branch -b "$ref" "$url" "$dest"
+      mkdir -p "$dest"
+      git -C "$dest" init -q
+      git -C "$dest" remote add origin "$url" 2>/dev/null || true
+      if git -C "$dest" fetch --depth 1 origin "$commit" 2>/dev/null; then
+        ok=1; break
+      fi
+      echo "fetch 重试 $i $comp"; sleep 5
+    done
+    if [ "$ok" -eq 0 ]; then
+      rm -rf "$dest"
+      for i in 1 2 3; do
+        git clone --single-branch -b "$ref" "$url" "$dest" && { ok=1; break; }
+        echo "clone 重试 $i $comp"; rm -rf "$dest"; sleep 5
+      done
+      [ "$ok" -eq 1 ] || { echo "FETCH_FAIL $comp"; exit 1; }
     fi
   fi
   git -C "$dest" checkout -q "$commit" 2>/dev/null || git -C "$dest" checkout -q FETCH_HEAD

@@ -1,0 +1,14 @@
+[Unit]
+Description=JetKVM cloud claim page on :8010 (until /etc/k11c/cloud.json exists)
+After=network.target
+ConditionPathExists=!/etc/k11c/cloud.json
+
+[Service]
+Type=simple
+Environment=K11C_STATE=/etc/k11c/cloud.json
+ExecStart=/usr/bin/python3 /usr/local/sbin/device_cloud.py serve
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

@@ -1,8 +1,7 @@
 [Unit]
 Description=K11C IP-KVM (HID RPC + control page)
 # 键鼠报文要写 /dev/hidg*，那俩节点由 gadget 脚本建，所以必须排在它后面
-After=k11c-gadget.service network-online.target
-Wants=network-online.target
+After=k11c-gadget.service network.target
 
 [Service]
 Type=simple
