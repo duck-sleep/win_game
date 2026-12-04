@@ -118,6 +118,7 @@ k11c-ab-update.py /userdata/system.img --boot /userdata/boot.img
 - **开机即跑**（A、B 槽各验过一轮）：WiFi 自动连上（AP6256，`Final fw_path=/fw_bcm43456c5_ag.bin` 加载成功）；`k11c-gadget`/`k11c-fakevo`（60fps）/`k11c-gw`(:8001)/`k11c-kvm`(:8000)/`k11c-cloud` 全部 active；Windows 枚举出 HID 键盘 + 绝对鼠标 + ttyGS0 串口（`1d6b:0104`）；局域网 `http://<板子IP>:8000` 返回 200；公网 cloud 持续转发循环。
 - **A/B**：`k11c-ab-mark` 每次开机把当前槽标 successful（misc 偏移 2048，魔数 `\0AB0`）；连续失败 7 次会由 U-Boot 自己退回另一槽（A 槽早期构建就这么回退过，机制有效）。
 - `clm_bcm43456c5_ag.blob` / `config.txt` 的 `error -2` 无害——可选文件，缺了不影响 WiFi。
+- **2026-12-04 干净构建验证通过**：GitHub 全新 clone（`19092f6`）按「编译」一节一条命令跑到 `BUILD_EXIT=0`，出 `update.img`（sha256 `d74e02ce…`，版本戳 `19092f6-dirty`——因为验证时两个修复还没提交，提交后拉取不会再带 -dirty）。过程中修了两个只有干净树才会暴露的坑（均已提交）：tuna/ustc 对 GNU 包 403 导致 host-make 下载失败（defconfig 覆盖回 `ftpmirror.gnu.org`）、干净树缺 `kernel/.config` 导致 `20-info.sh` 收尾失败（build.sh 放入 5.10 的真件）。注意：`tuna`/`ustc` 镜像会对 GNU 源码包间歇性 403，失败就重跑 `build.sh`（增量续传，已下载的包不会重来）。
 - 未验证：micro HDMI 真机出画面（fakevo 以 headless 模式验的，编码 60fps 正常）、蓝牙（未开）。
 
 ## 已知限制
