@@ -1,0 +1,34 @@
+#!/bin/sh
+# 关 wlan0 省电模式。bcmdhd 默认开着省电，来包要先唤醒，
+# 实测局域网 ping 平均 20ms、抖到 50ms（关掉后平均 4ms、最大 9ms），
+# 鼠标/视频的"不连贯"大半是这个。
+# 板上没有 iw/iwconfig，用 python3 的 wireless-extension ioctl（SIOCSIWPOWER）。
+IFACE="${1:-wlan0}"
+
+if [ ! -e "/sys/class/net/$IFACE" ]; then
+    echo "k11c-wifi-pm: $IFACE 不存在，跳过"
+    exit 0
+fi
+
+python3 - "$IFACE" << 'EOF'
+import socket, fcntl, struct, sys
+
+iface = sys.argv[1].encode()
+SIOCGIWPOWER, SIOCSIWPOWER = 0x8B23, 0x8B2C
+# iwreq 固定 24 字节: ifrn_name[16] + iw_param(value i32, fixed u8, disabled u8, flags u8, pad)
+GET, SET = bytearray(24), bytearray(24)
+GET[:len(iface)] = iface
+SET[:len(iface)] = iface
+SET[16:23] = struct.pack('=iBBB', 0, 0, 1, 0)   # value=0 disabled=1 -> 关省电
+
+s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+try:
+    fcntl.ioctl(s.fileno(), SIOCGIWPOWER, bytes(GET))
+    if struct.unpack('=iBBB', bytes(GET[16:23]))[2]:
+        sys.exit(0)   # disabled=1，已经是关的
+except OSError:
+    pass  # 查询失败也照样试一次设置
+
+fcntl.ioctl(s.fileno(), SIOCSIWPOWER, bytes(SET))
+print('k11c-wifi-pm: %s 省电模式已关闭' % iface.decode())
+EOF

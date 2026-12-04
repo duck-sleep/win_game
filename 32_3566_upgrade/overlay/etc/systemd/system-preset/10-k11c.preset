@@ -2,3 +2,4 @@
 # 50-wpa_supplicant.preset disables every wpa_supplicant-nl80211@ instance,
 # which drops the wlan0 link from links.txt. The first matching line wins.
 enable wpa_supplicant-nl80211@.service wlan0
+enable k11c-wifi-pm.service

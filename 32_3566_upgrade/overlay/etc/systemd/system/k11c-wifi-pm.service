@@ -1,0 +1,12 @@
+[Unit]
+Description=K11C disable wlan0 power saving (mouse/video latency)
+After=wpa_supplicant-nl80211@wlan0.service network.target
+Wants=wpa_supplicant-nl80211@wlan0.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/k11c-wifi-pm wlan0
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target
