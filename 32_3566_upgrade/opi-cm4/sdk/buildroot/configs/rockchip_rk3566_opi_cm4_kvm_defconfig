@@ -34,3 +34,10 @@ BR2_PACKAGE_AVAHI_DAEMON=y
 # One assignment: a second += line replaces the first in this Buildroot.
 BR2_ROOTFS_OVERLAY="@OPI_OVERLAYS@"
 BR2_ROOTFS_USERS_TABLES="@OPI_USERS@"
+
+# SDK 的 base/common.config 把 GNU 镜像钉在清华 tuna。2026-12-04 实测 tuna 和
+# ustc 对 GNU 包整体 403，buildroot 的备用源 sources.buildroot.net 又没有这些
+# 文件（如 make-4.3.tar.lz），干净构建会死在下载上。注意路径约定是 <镜像>/make/，
+# 不能写 ftp.gnu.org（它要 /gnu/make/）。显式覆盖回官方重定向器 ftpmirror.gnu.org，
+# 由它按地区跳到能用的镜像（实测跳 berkeley，200）。
+BR2_GNU_MIRROR="http://ftpmirror.gnu.org"
