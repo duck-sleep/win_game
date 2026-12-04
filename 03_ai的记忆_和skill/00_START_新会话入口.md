@@ -1,5 +1,7 @@
-# 00_START — 新会话 1 分钟读完入口（2026-10-13 补了一条收口）
+# 00_START — 新会话 1 分钟读完入口（2026-12-04 中午更新）
 
+> **2026-12-04 香橙派 CM4 ✅ 已收口**：WiFi 固件路径已修（平铺 `/usr/lib/firmware/fw_bcm43456c5_ag.bin`+`nvram_ap6256.txt`，build.sh 原来按 .config 的 cyw43455 路径装所以 error -2）。修复后构建已用 `k11c-ab-update.py` 走 B→A→B **双向换槽上板验证全过**：WiFi 自动连、USB 键鼠（1d6b:0104）、:8000 网页 200、公网 cloud 转发中、ab-mark 两槽都 successful（misc 偏移 2048 魔数 `\0AB0`）。已提交 `453ca5c`。可用整包：`D:\02_baidu\自建镜像\OPiCM4_buildroot-jetkvm-ab-20261204-fix-wifi.img`（sha256 `589b3b26…`，**这是好的**，之前记忆里 1e221d1c 那份是坏构建已废弃）。注意：dmesg 里 `/config.txt`、`/clm_*.blob` 的 error -2 无害。未验证：HDMI 真机出画面、蓝牙。欠：干净目录（新 clone）编译验证在 VM 后台跑。板子跑 B 槽，IP 192.168.31.112（SSH 密钥已装 id_ed25519，root 密码 123）。
+>
 > **2026-11-08 小鸡 T4n**：启明星 NS。蓝牙 HD 已通，小星星用户确认没问题。黄色窗口：`27_small_chicken_controller\启动.bat`（`hapticx_gs\`，点缀色 `#f5c518`，蓝牙 49 字节 / 40 ms，界面里有「唱小星星」）。灯还在跑马时先 `停闪并连上.bat`。账在 `gamesir-t4n-rumble-line.md`。
 >
 > **2026-11-06 开新线**：盖世小鸡 **GameSir T4n**（FCC `2AF9S-T4N` / CMIIT `2024DP6412`，用户说没有接收器），工程目录 `27_small_chicken_controller`，目标同样是"唱小星星"。

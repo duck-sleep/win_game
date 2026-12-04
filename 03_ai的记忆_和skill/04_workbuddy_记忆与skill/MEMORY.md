@@ -59,6 +59,7 @@ echo peripheral > /sys/bus/platform/devices/a600000.ssusb/mode  # 连电脑传�
 ## 二、每日进度速览（最新在前）
 | 日期 | 关键成果 |
 |------|----------|
+| 12-04 | 香橙派 CM4 **收口**：WiFi 固件平铺 `/usr/lib/firmware/` 修复（dhd `DHD_REQUEST_FW_PATH` 会剥目录+按芯片改名，.config 路径无效）。修复构建 B→A→B 双向换槽上板全验过（WiFi/USB键鼠/:8000/公网/ab-mark）。提交 `453ca5c`。好镜像 `589b3b26…` 在 `D:\02_baidu\自建镜像\`。dmesg 里 config.txt/clm.blob 的 error -2 无害。欠 VM 干净 clone 编译验证 |
 | 10-13 | Windows `25_xbox_control` 收口：编码器出口与 DLL 逐帧相同（含左右分声道）。整首歌和 USB 未对。skill `hapticx-dll-align` |
 | 09-12 深夜 | 板上 **0.1.17**：悬浮马达条 + DSP 改回 Windows analyzer.py。QSSI 预装已换成 0.1.17；kalama.mk A2DP + hapticx_ff 开机 + appops。用户自己 `inc` 刷完即有 App。第一次仍要点「开始捕获」。Git 仓 App 源码仍 0.1.0 |
 | 09-12 晚 | 0.1.12 真采+四档，动态档现场过。AetherSX2 丢失后已重装 v1.5-3668，BIOS 从 SSD 补回 |
@@ -69,6 +70,21 @@ echo peripheral > /sys/bus/platform/devices/a600000.ssusb/mode  # 连电脑传�
 | 09-05 | AudioPolicyManager 端到端 bug 定位：SPEAKER HAL write 永久阻塞 → 影子轨无数据 |
 | 08-30 | SSD M.2 GPIO46 供电驱动完成，PR 合入 master |
 | 08-26 | OTG Host Mode 切换 `echo host` + toybox/11135 问题排查 |
+
+## 三点五、香橙派 CM4（2026-12-04，永久坑）
+
+板子：Orange Pi CM4，RK3566，AP6256。调试串口 COM14，1500000。分区名在 `/dev/disk/by-partlabel/`，没有 `/dev/block/by-name/`。内核是香橙派 5.10.160（`5b622f37`，`LOCALVERSION=-rockchip-rk356x`），不要换成 SDK 的 6.1。
+
+1. **bcmdhd 实际要的固件名**以开机日志 `Final fw_path=` 为准。2026-12-04 这颗驱动要的是 `/fw_bcm43456c5_ag.bin`、`/nvram_ap6256.txt`（请求落在根目录）。`.config` 里的 `CONFIG_BCMDHD_FW_PATH=/lib/firmware/cyw43455/...` 会被 `dhd_conf_set_path_params` 盖掉。按 .config 路径安装，WiFi 起不来。旧系统能用，是因为 SDK wifibt 把 `fw_bcm43456c5_ag.bin` 和 `nvram_ap6256.txt` 平铺在 `/lib/firmware/`。
+2. **当前槽**看 `/proc/cmdline` 的 `android_slotsufix`。优先级高的槽次数用完时，U-Boot 会退回另一槽，按优先级猜会把坏槽标成好的。
+3. **misc** 在偏移 2048，魔数 `\0AB0`，CRC32 是前 28 字节、大端写在第 28 字节。不标 successful 的话每槽只有 7 次。
+4. 这份 Buildroot 是 merged `/usr`：overlay 里只能写 `usr/lib`，写 `lib/` 会在 target-finalize 失败。`/etc/dropbear` 是指向 `/var/run/dropbear` 的链接，往新槽拷主机钥匙时要先拆掉这个链接。
+5. Buildroot 打包时跑 `systemctl preset-all`。`50-wpa_supplicant.preset` 会拆掉 `wpa_supplicant-nl80211@wlan0` 的开机链接。要留更高优先级的 `overlay/etc/systemd/system-preset/10-k11c.preset`。
+6. 打开 `BR2_PACKAGE_PYTHON3_SSL` 之后，已经编过的 python3 要 `python3-dirclean` 才会带上 `_ssl`。
+7. 香橙派板级文件放 `opi-cm4/sdk/`，由 `opi-cm4/build.sh` 覆盖进树。不要再往 K11C 的 `bsp/patches/*/series` 里追加香橙派补丁。
+8. `BR2_ROOTFS_OVERLAY` 只能写一行，第二行 `+=` 会替换第一行。SDK 的 `./build.sh` 没终端时会停在读 sudo 密码。`RK_WIFIBT=y` 会为了一个用不上的 6.1 `bcmdhd.ko` 把 6.1 内核编一遍。
+9. SKU 只能是 `k11c-rk3566`。`cloud.json`、WiFi 密码、`authorized_keys`、sudo 密码不进 git。`26_k11c_kvm/.gitignore` 挡住 `cloud.json` 和 `wpa-*.conf`。
+9. **12-04 收口**：修复=build.sh 把 `fw_bcm43456c5_ag.bin`/`nvram_ap6256.txt` 平铺装到 `/usr/lib/firmware/`（merged /usr 下 `/lib`→`usr/lib`）。dmesg 里 `/config.txt`、`/clm_bcm43456c5_ag.blob` 的 error -2 **无害**（可选文件，正常系统同样缺）。板子时钟走 UTC。调试可用 SSH（板 `root`/123，密钥 id_ed25519 已装）+ COM14 串口（pyserial，`ser.py` 模板在 `.workbuddy/tmp_opi/`）。
 
 ## 三、归档 / 历史快照
 - 09-05 卡点全景（SPEAKER 线程挂、primary/secondary 输出失效）→ 见 `01_记忆原档\旧项目\...\20260905\topics.md`
