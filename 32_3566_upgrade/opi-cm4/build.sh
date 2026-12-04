@@ -105,6 +105,14 @@ mkdir -p "$BR/opi/etc"
 echo "$release" > "$BR/opi/etc/k11c-release"
 
 cd "$TREE"
+
+# SDK 的 20-info.sh（RK_ROOTFS_DEBUG_INFO 默认 y）在 target-finalize 时拷
+# $TREE/kernel/.config 和 System.map 进目标 /info。香橙派不编 SDK 的 6.1 内核，
+# 干净树里没有这俩文件（12-02 的构建能过是因为当时 RK_WIFIBT=y 顺带编过一次
+# 6.1 留下了它们）。$TREE/kernel 软链到 kernel-6.1，把 5.10 的真件放过去。
+install -D -m 644 "$K/.config" "$TREE/kernel/.config"
+install -m 644 "$K/System.map" "$TREE/kernel/System.map"
+
 ./build.sh rk3566_rk3568:rockchip_rk3566_orangepi_cm4_buildroot_ab_defconfig
 ./build.sh uboot
 ./build.sh rootfs
